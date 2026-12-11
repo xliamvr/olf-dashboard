@@ -1,28 +1,142 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Olympus Forge • OLF-00</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;700&family=Anton&family=Playfair+Display:wght@800;900&family=Libre+Baskerville&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"></head><body>
-<div id="app" data-t="gold">
-<div class="bg" id="bg"></div><div class="tint"></div>
-<div class="toast gl" id="toast"></div>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Olympus Forge • OLF-00</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;700&family=Anton&family=Playfair+Display:wght@800;900&family=Libre+Baskerville&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div class="wp"></div>
 
-<section class="sc on" id="home"></section>
-<section class="sc" id="square"></section>
-<section class="sc" id="ares"></section>
+  <!-- HOME -->
+  <section id="v-home" class="view on">
+    <div class="top">
+      <div class="pills">
+        <button class="pill on" data-t="gold">Gold</button>
+        <button class="pill" data-t="purple">Purple</button>
+        <button class="pill" data-t="tartarus">Tartarus</button>
+      </div>
+      <div class="code">OLF-00</div>
+    </div>
+    <h1 class="title">Olympus Forge</h1>
 
-<div class="sd" id="sd">
- <button class="gl" onclick="go('square');fabx()">Chat Baru</button>
- <button class="gl" onclick="go('square');fabx();setTimeout(()=>{q('#sq-in').value='@';q('#sq-in').focus()},450)">Mention Agen</button>
- <button class="gl" onclick="fabx();sheet('approve')">Quick Approval (3)</button>
+    <main class="main">
+      <div class="brand-lockup" aria-label="Olympus Forge">
+        <svg class="crest" viewBox="0 0 120 124" fill="none">
+          <defs>
+            <linearGradient id="cg" x1="0" y1="0" x2="120" y2="124" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#f3db9a"/>
+              <stop offset=".5" stop-color="#c9a255"/>
+              <stop offset="1" stop-color="#8b6928"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 38C13 48 11 66 20 79M19 46C10 53 9 67 16 77M23 55C16 61 15 71 21 79M29 64C23 69 23 76 28 82" stroke="url(#cg)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M96 38C107 48 109 66 100 79M101 46C110 53 111 67 104 77M97 55C104 61 105 71 99 79M91 64C97 69 97 76 92 82" stroke="url(#cg)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M35 86L60 98L85 86" stroke="url(#cg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M35 28H85V58C85 75 74 87 60 93C46 87 35 75 35 58V28Z" fill="rgba(16,13,10,.34)" stroke="url(#cg)" stroke-width="2.6"/>
+          <path d="M41 34H79V57C79 71 70 81 60 86C50 81 41 71 41 57V34Z" stroke="url(#cg)" stroke-width="1.1" opacity=".72"/>
+          <path d="M47 45H73M49 48H71" stroke="url(#cg)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M51 48V71M60 48V74M69 48V71" stroke="url(#cg)" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M46 72H74M44 75H76" stroke="url(#cg)" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M47 44L60 36L73 44" stroke="url(#cg)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M62 12L53 26H60L57 35L68 22H61L62 12Z" fill="url(#cg)"/>
+        </svg>
+        <div class="wm">OLYMPUS</div>
+        <div class="wm-sub"><span></span><i>FORGE</i><span></span></div>
+      </div>
+
+      <div class="panel">
+        <div class="row" data-go="square">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10h18M4 10l8-5 8 5M6 10v8M10 10v8M14 10v8M18 10v8M3 18h18M2 21h20"/>
+            </svg>
+          </div>
+          <div class="info">
+            <div class="r-title">Main Square</div>
+            <div class="r-sub">Athena &bull; Olympus</div>
+          </div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 6l6 6-6 6"/>
+          </svg>
+        </div>
+        <div class="sep"></div>
+        <div class="row" data-go="ares">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="info">
+            <div class="r-title">Ares Room</div>
+            <div class="r-sub">Ares &bull; Private Command</div>
+          </div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 6l6 6-6 6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cta-wrap">
+        <button class="cta" data-go="square">Enter Main Square</button>
+      </div>
+    </main>
+
+    <div class="foot">
+      <div class="f-line">Athena &bull; Ares &bull; Liam</div>
+      <div class="f-sub">Olympus Forge &bull; Private Domain</div>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="v-chat" class="view">
+    <div class="top">
+      <button class="back" id="back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 6l-6 6 6 6"/>
+        </svg>
+        <span>Home</span>
+      </button>
+      <div class="pills">
+        <button class="pill on" data-t="gold">Gold</button>
+        <button class="pill" data-t="purple">Purple</button>
+        <button class="pill" data-t="tartarus">Tartarus</button>
+      </div>
+      <div class="code" id="c-code">OLF-00</div>
+    </div>
+
+    <div class="ch-head">
+      <h2 class="title ch-title" id="c-title">Main Square</h2>
+      <div class="badge" id="c-badge">Athena &bull; Olympus</div>
+    </div>
+
+    <div class="feed" id="feed"></div>
+
+    <div class="dock">
+      <div class="bar">
+        <button class="ibtn" id="mic" title="Voice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>
+          </svg>
+        </button>
+        <input id="inp" placeholder="Kirim perintah ke Olympus..." autocomplete="off">
+        <button class="ibtn send" id="send" title="Send">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h13M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
 </div>
-<button class="fab" id="fab" aria-label="Chat">💬<span class="bd">4</span></button>
 
-<nav class="dock gl" id="dock"></nav>
-
-<div class="sh" id="sh"><div id="shc"></div></div>
-</div>
 <script src="js/theme.js"></script>
+<script src="js/navigation.js"></script>
 <script src="js/chat.js"></script>
-<script src="js/navigation.js"></script></body></html>
+</body>
+</html>
