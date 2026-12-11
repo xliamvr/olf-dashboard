@@ -136,3 +136,5 @@ position:relative;max-width:430px;height:100vh;height:100dvh;margin:auto;overflo
 #app[data-t=purple] .ruler h2{font-size:18px;letter-spacing:.06em}
 .aura{animation:au 3.2s ease-in-out infinite;transform-origin:75px 50px}
 @keyframes au{50%{opacity:.55;transform:scale(1.04)}}
+.ic.gear{flex:none;font-size:17px;transition:transform .25s ease}
+.ic.gear:active{transform:rotate(60deg)}

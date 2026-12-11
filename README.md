@@ -31,5 +31,7 @@ dan menampilkan indikator "sedang menulis" saat menunggu balasan.
 API key **tidak** ditulis di kode dan **tidak** di-commit ke GitHub.
 Saat pesan pertama dikirim, browser meminta Gemini API Key sekali, lalu
 menyimpannya hanya di `localStorage` browser tersebut
-(`OLF_GEMINI_API_KEY`). Untuk deployment publik, gunakan proxy server-side
+(`OLF_GEMINI_API_KEY`). Tombol gear ⚙️ di pojok header menghapus key
+tersimpan dan memuat ulang halaman agar pop-up API Key muncul lagi.
+Untuk deployment publik, gunakan proxy server-side
 yang membaca key dari environment variable server.

@@ -190,3 +190,24 @@ async function send(w) {
     if (e.key === 'Enter') send(id.slice(0, 2));
   });
 });
+
+// Gear button (page header): clear the stored Gemini API key and reload.
+// A sessionStorage flag makes the "enter API key" pop-up appear right after
+// the reload instead of waiting for the next chat message.
+function resetApiKey() {
+  if (!window.confirm('Hapus Gemini API Key yang tersimpan di browser ini?\nSetelah halaman dimuat ulang, Anda akan diminta memasukkan API Key baru.')) {
+    return;
+  }
+  clearStoredGeminiApiKey();
+  try {
+    window.sessionStorage.setItem('OLF_PROMPT_API_KEY', '1');
+  } catch (_) {}
+  window.location.reload();
+}
+
+try {
+  if (window.sessionStorage.getItem('OLF_PROMPT_API_KEY')) {
+    window.sessionStorage.removeItem('OLF_PROMPT_API_KEY');
+    setTimeout(() => getGeminiApiKey(), 350);
+  }
+} catch (_) {}
