@@ -1,7 +1,39 @@
 (function () {
-  const GROQ_API_KEY = "MASUKKAN_API_KEY_KAMU_DISINI";
-  const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-  const GROQ_MODEL = "llama3-8b-8192";
+  // Gemini API key TIDAK ditulis di kode dan TIDAK di-commit ke GitHub.
+  // Key diambil dari konfigurasi runtime server (window.OLF_CONFIG) bila ada,
+  // atau diminta sekali dari user lalu disimpan hanya di localStorage browser ini.
+  const GEMINI_MODEL = "gemini-3.5-flash-lite";
+  const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+  const GEMINI_KEY_STORAGE = "OLF_GEMINI_API_KEY";
+
+  function getGeminiApiKey() {
+    const runtimeKey = window.OLF_CONFIG && window.OLF_CONFIG.geminiApiKey;
+    if (runtimeKey) return runtimeKey;
+
+    let key = "";
+    try {
+      key = window.localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    } catch (_) {}
+
+    if (!key) {
+      key = (window.prompt(
+        "Masukkan Gemini API Key untuk OLF Dashboard.\n" +
+        "Key hanya disimpan di browser ini (localStorage), tidak ditulis di kode dan tidak dikirim ke GitHub."
+      ) || "").trim();
+      if (key) {
+        try {
+          window.localStorage.setItem(GEMINI_KEY_STORAGE, key);
+        } catch (_) {}
+      }
+    }
+    return key;
+  }
+
+  function clearStoredGeminiApiKey() {
+    try {
+      window.localStorage.removeItem(GEMINI_KEY_STORAGE);
+    } catch (_) {}
+  }
 
   const feed = document.getElementById('feed');
   const inp = document.getElementById('inp');
@@ -96,7 +128,7 @@
     }
   };
 
-  // Store UI message history & Groq conversation arrays per room
+  // Store UI message history & Gemini conversation arrays per room
   const state = {
     currentRoom: 'square',
     uiHistory: {
@@ -140,7 +172,7 @@
         ${m.me ? '' : AVATARS[m.av]}
         <div class="bcol">
           ${m.me ? '' : `<div class="sender">${m.name}</div>`}
-          <div class="bub">${m.typing ? '<span class="dots"><i></i><i></i><i></i></span>' : escapeHtml(m.t)}</div>
+          <div class="bub">${m.typing ? '<span class="dots" role="status" aria-label="Sedang menulis" title="Sedang menulis"><i></i><i></i><i></i></span>' : escapeHtml(m.t)}</div>
           ${m.time ? `<div class="meta">${m.time}</div>` : ''}
         </div>
       </div>
@@ -154,22 +186,35 @@
     renderFeed();
   }
 
-  async function fetchGroqReply(roomKey) {
-    if (!GROQ_API_KEY || GROQ_API_KEY === "MASUKKAN_API_KEY_KAMU_DISINI") {
-      throw new Error("API Key Groq belum diisi! Silakan masukkan GROQ_API_KEY di js/chat.js.");
+  async function fetchGeminiReply(roomKey) {
+    const apiKey = getGeminiApiKey();
+    if (!apiKey) {
+      throw new Error("Gemini API Key belum dimasukkan. Kirim pesan lagi untuk memasukkan key.");
     }
 
-    const response = await fetch(GROQ_ENDPOINT, {
+    const cfg = ROOM_CONFIG[roomKey];
+    const contents = state.apiHistory[roomKey]
+      .filter(m => m.role === 'user' || m.role === 'assistant')
+      .map(m => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }]
+      }));
+
+    const response = await fetch(GEMINI_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${GROQ_API_KEY}`
+        'x-goog-api-key': apiKey
       },
       body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: state.apiHistory[roomKey],
-        temperature: 0.7,
-        max_tokens: 1024
+        systemInstruction: {
+          parts: [{ text: cfg.systemPrompt }]
+        },
+        contents,
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 1024
+        }
       })
     });
 
@@ -182,17 +227,24 @@
         }
       } catch (_) {}
 
-      if (response.status === 401) {
-        throw new Error("API Key Groq tidak valid (401 Unauthorized). Periksa kembali GROQ_API_KEY kamu.");
+      if (response.status === 400 || response.status === 401 || response.status === 403) {
+        clearStoredGeminiApiKey();
+        throw new Error(`Gemini API Key ditolak (${response.status}). Key tersimpan di browser ini sudah dihapus; kirim pesan lagi untuk memasukkan key yang benar. Detail: ${errorMsg}`);
       }
-      throw new Error(`Groq API Error: ${errorMsg}`);
+      throw new Error(`Gemini API Error: ${errorMsg}`);
     }
 
     const data = await response.json();
-    const replyText = data?.choices?.[0]?.message?.content?.trim();
+    const replyText = (data?.candidates?.[0]?.content?.parts || [])
+      .map(part => part.text || '')
+      .join('')
+      .trim();
 
     if (!replyText) {
-      throw new Error("Respons kosong dari Groq API.");
+      const blockReason = data?.promptFeedback?.blockReason;
+      throw new Error(blockReason
+        ? `Respons Gemini diblokir: ${blockReason}.`
+        : "Respons kosong dari Gemini API.");
     }
 
     return replyText;
@@ -233,8 +285,8 @@
     renderFeed();
 
     try {
-      // 3. Call Groq API
-      const aiReply = await fetchGroqReply(roomKey);
+      // 3. Call Gemini API
+      const aiReply = await fetchGeminiReply(roomKey);
 
       // 4. Replace typing indicator with real AI response
       const idx = state.uiHistory[roomKey].indexOf(typingMsg);
@@ -258,7 +310,7 @@
       if (idx !== -1) {
         state.uiHistory[roomKey].splice(idx, 1);
       }
-      alert(err.message || "Terjadi kesalahan saat menghubungi Groq API.");
+      alert(err.message || "Terjadi kesalahan saat menghubungi Gemini API.");
     } finally {
       isSending = false;
       sendBtn.disabled = false;
