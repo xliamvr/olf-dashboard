@@ -39,7 +39,7 @@ memanggil Gemini dengan key dari Environment Variable server
 `GEMINI_API_KEY` (opsional: `GEMINI_MODEL`). Deploy repo ini ke Vercel,
 atur Environment Variable tersebut, lalu isi `CHAT_API_URL` di
 `js/chat.js` dengan URL backend, misalnya
-`https://olf-dashboard.vercel.app/api/chat`. Setelah itu frontend/APK
+`https://olf-dashboard-kappa.vercel.app/api/chat`. Setelah itu frontend/APK
 tidak lagi meminta API Key ke user.
 
 ### Mode fallback (sebelum backend live)

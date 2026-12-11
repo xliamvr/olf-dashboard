@@ -3,11 +3,10 @@
 //
 // Preferred mode: POST to the Olympus Forge backend (api/chat.js on Vercel),
 // which keeps the Gemini API key in server Environment Variables.
-// Set CHAT_API_URL below to the deployed backend URL, e.g.
-//   const CHAT_API_URL = 'https://olf-dashboard.vercel.app/api/chat';
-// While CHAT_API_URL is empty, chat falls back to calling Gemini directly
-// with a key asked once from the user and kept only in localStorage.
-const CHAT_API_URL = (window.OLF_CONFIG && window.OLF_CONFIG.chatApiUrl) || '';
+// CHAT_API_URL points to the deployed Vercel backend. If it is emptied,
+// chat falls back to calling Gemini directly with a key asked once from
+// the user and kept only in localStorage.
+const CHAT_API_URL = (window.OLF_CONFIG && window.OLF_CONFIG.chatApiUrl) || 'https://olf-dashboard-kappa.vercel.app/api/chat';
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const GEMINI_KEY_STORAGE = 'OLF_GEMINI_API_KEY';
