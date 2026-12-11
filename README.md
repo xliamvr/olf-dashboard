@@ -7,6 +7,8 @@ Olympus Forge (OLF) Dashboard — frontend statis HTML/CSS/JS.
 ```text
 olf-dashboard/
 ├── index.html
+├── api/
+│   └── chat.js          # Backend Vercel Serverless Function (POST /api/chat)
 ├── assets/
 │   └── backgrounds/
 │       ├── gold-kingdom.webp
@@ -29,9 +31,20 @@ memakai data-URI aslinya.
 dan menampilkan indikator "sedang menulis" saat menunggu balasan.
 
 API key **tidak** ditulis di kode dan **tidak** di-commit ke GitHub.
-Saat pesan pertama dikirim, browser meminta Gemini API Key sekali, lalu
-menyimpannya hanya di `localStorage` browser tersebut
+
+### Mode backend (disarankan)
+
+`api/chat.js` adalah Vercel Serverless Function `POST /api/chat` yang
+memanggil Gemini dengan key dari Environment Variable server
+`GEMINI_API_KEY` (opsional: `GEMINI_MODEL`). Deploy repo ini ke Vercel,
+atur Environment Variable tersebut, lalu isi `CHAT_API_URL` di
+`js/chat.js` dengan URL backend, misalnya
+`https://olf-dashboard.vercel.app/api/chat`. Setelah itu frontend/APK
+tidak lagi meminta API Key ke user.
+
+### Mode fallback (sebelum backend live)
+
+Selama `CHAT_API_URL` kosong, browser meminta Gemini API Key sekali saat
+pesan pertama dikirim, lalu menyimpannya hanya di `localStorage`
 (`OLF_GEMINI_API_KEY`). Tombol gear ⚙️ di pojok header menghapus key
 tersimpan dan memuat ulang halaman agar pop-up API Key muncul lagi.
-Untuk deployment publik, gunakan proxy server-side
-yang membaca key dari environment variable server.

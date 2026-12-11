@@ -1,9 +1,13 @@
 // Olympus Forge — chat (Main Square / Athena & Ares Room) via Gemini API.
 // Message rendering helpers (msg/own/av) and toast() live in js/navigation.js.
 //
-// The Gemini API key is NOT written in this file and NOT committed to GitHub.
-// It is taken from runtime server config (window.OLF_CONFIG) when available,
-// or asked once from the user and kept only in this browser's localStorage.
+// Preferred mode: POST to the Olympus Forge backend (api/chat.js on Vercel),
+// which keeps the Gemini API key in server Environment Variables.
+// Set CHAT_API_URL below to the deployed backend URL, e.g.
+//   const CHAT_API_URL = 'https://olf-dashboard.vercel.app/api/chat';
+// While CHAT_API_URL is empty, chat falls back to calling Gemini directly
+// with a key asked once from the user and kept only in localStorage.
+const CHAT_API_URL = (window.OLF_CONFIG && window.OLF_CONFIG.chatApiUrl) || '';
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const GEMINI_KEY_STORAGE = 'OLF_GEMINI_API_KEY';
@@ -54,6 +58,28 @@ function clearStoredGeminiApiKey() {
   try {
     window.localStorage.removeItem(GEMINI_KEY_STORAGE);
   } catch (_) {}
+}
+
+
+async function fetchBackendReply(room) {
+  const response = await fetch(CHAT_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ room, contents: chatHistory[room] })
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error((data && data.error) || `Backend API error (HTTP ${response.status}).`);
+  }
+  if (!data || !data.reply) {
+    throw new Error('Respons kosong dari backend API.');
+  }
+  return data.reply;
+}
+
+function fetchChatReply(room) {
+  return CHAT_API_URL ? fetchBackendReply(room) : fetchGeminiReply(room);
 }
 
 async function fetchGeminiReply(room) {
@@ -167,7 +193,7 @@ async function send(w) {
   chatSending[w] = true;
   chatHistory[w].push({ role: 'user', parts: [{ text }] });
   try {
-    const reply = await fetchGeminiReply(w);
+    const reply = await fetchChatReply(w);
     chatHistory[w].push({ role: 'model', parts: [{ text: reply }] });
     markRead();
     removeTyping();
@@ -177,7 +203,7 @@ async function send(w) {
     chatHistory[w].pop();
     removeTyping();
     log.insertAdjacentHTML('beforeend', msg(room.agentKey,
-      'Maaf, Liam — ' + (err.message || 'terjadi kesalahan saat menghubungi Gemini API.')));
+      'Maaf, Liam — ' + (err.message || 'terjadi kesalahan saat menghubungi API.')));
   } finally {
     chatSending[w] = false;
     scrollChatToBottom(log);
@@ -195,6 +221,10 @@ async function send(w) {
 // A sessionStorage flag makes the "enter API key" pop-up appear right after
 // the reload instead of waiting for the next chat message.
 function resetApiKey() {
+  if (CHAT_API_URL) {
+    window.alert('Mode backend aktif: API Key tersimpan aman di server, tidak ada key lokal yang perlu di-reset.');
+    return;
+  }
   if (!window.confirm('Hapus Gemini API Key yang tersimpan di browser ini?\nSetelah halaman dimuat ulang, Anda akan diminta memasukkan API Key baru.')) {
     return;
   }
@@ -206,7 +236,7 @@ function resetApiKey() {
 }
 
 try {
-  if (window.sessionStorage.getItem('OLF_PROMPT_API_KEY')) {
+  if (!CHAT_API_URL && window.sessionStorage.getItem('OLF_PROMPT_API_KEY')) {
     window.sessionStorage.removeItem('OLF_PROMPT_API_KEY');
     setTimeout(() => getGeminiApiKey(), 350);
   }
