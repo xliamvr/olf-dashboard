@@ -7,6 +7,10 @@ Olympus Forge (OLF) Dashboard — frontend statis HTML/CSS/JS.
 ```text
 olf-dashboard/
 ├── index.html
+├── assets/
+│   └── backgrounds/
+│       ├── gold-kingdom.webp
+│       └── purple-kingdom.webp
 ├── css/
 │   └── style.css
 └── js/
@@ -14,6 +18,10 @@ olf-dashboard/
     ├── navigation.js
     └── chat.js
 ```
+
+Background tema Gold dan Purple memakai file WebP di `assets/backgrounds/`
+dengan overlay gradien di `css/style.css`; background tema Tartarus tetap
+memakai data-URI aslinya.
 
 ## Chat AI (Gemini)
 
