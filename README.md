@@ -19,7 +19,7 @@ olf-dashboard/
     └── chat.js
 ```
 
-Background tema Gold dan Purple memakai file WebP di `assets/backgrounds/`
+Background tema Olympus dan Asgard memakai file WebP di `assets/backgrounds/`
 dengan overlay gradien di `css/style.css`; background tema Tartarus tetap
 memakai data-URI aslinya.
 

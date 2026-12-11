@@ -15,7 +15,7 @@ const ico={Home:'<path d="M4 11l8-7 8 7v9H4z"/>',Divisi:'<rect x="4" y="4" width
 const hdr=(t,sub)=>`<div class="hd gl"><div class="lg"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0C75E" stroke-width="1.2"><path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/><circle cx="12" cy="12" r="9" stroke="#8056B8"/></svg></div><div><h1 class="tt">${t}</h1><span class="pill">${sub}</span></div><button class="ic">🔔<i></i></button></div>`;
 const bar=(p,w)=>`<div class="bar"><b style="width:${p}%"></b></div>`;
 function home(){return hdr('Olympus Forge','PRIVATE REPO • OLF-00').replace('<h1 class="tt">','<h1 class="tt" style="flex:1">')+
-`<div class="rs gl" id="rs"><button data-t="gold">GOLD</button><button data-t="purple">PURPLE</button><button data-t="tartarus">TARTARUS</button></div>
+`<div class="rs gl" id="rs"><button data-t="gold">OLYMPUS</button><button data-t="purple">ASGARD</button><button data-t="tartarus">TARTARUS</button></div>
 <div class="ruler gl" id="rl">${liam}<div><div class="ow">♛ OWNER &amp; CEO</div><h2 class="tt tt-n">LIAM (OLF-00)</h2><div class="sr">SUPREME RULER</div><div class="ch">Core health<b>98%</b><span class="st ok">HEALTHY</span></div><div class="eb" style="font-weight:400;letter-spacing:0">Athena / COO • Connected (Demo)</div><button class="pr" onclick="sheet('approve')">QUICK APPROVAL <em>3</em></button></div></div>
 <div class="strip gl"><div class="l"><span>AGEN AKTIF • 6</span><a onclick="go('square')">Main Square ›</a></div><div class="row">${Object.keys(A).map(k=>`<button class="ag" onclick="go('${k=='ares'?'ares':'square'}')">${av(k,48,{sp:k=='athena',d:k=='ares'?'a':1})}${A[k].n}</button>`).join('')}</div></div>
 <div class="grid">
