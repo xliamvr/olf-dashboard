@@ -1,23 +1,4 @@
-(function () {
-  const app = document.getElementById('app');
-  const pills = document.querySelectorAll('.pill');
-
-  function setTheme(theme) {
-    if (theme === 'gold') {
-      app.removeAttribute('data-t');
-    } else {
-      app.dataset.t = theme;
-    }
-
-    pills.forEach(p => {
-      p.classList.toggle('on', p.dataset.t === theme);
-    });
-  }
-
-  pills.forEach(p => {
-    p.addEventListener('click', () => setTheme(p.dataset.t));
-  });
-
-  // Expose globally if needed
-  window.OlympusTheme = { setTheme };
-})();
+// Olympus Forge — theme switching (Gold / Purple / Tartarus).
+// `q` is defined in js/navigation.js; theme() is only called after that
+// script has loaded and the views have rendered.
+function theme(t){q('#app').dataset.t=t;document.querySelectorAll('#rs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));q('#bg').style.opacity=.2;setTimeout(()=>q('#bg').style.opacity=1,30)}
