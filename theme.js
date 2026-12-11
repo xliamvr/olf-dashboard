@@ -1,5 +1,23 @@
-/* Tema: Gold / Purple / Tartarus. Dimuat PERTAMA (mendefinisikan helper q). */
-const q=s=>document.querySelector(s);
-function theme(t){q('#app').dataset.t=t;document.querySelectorAll('#rs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));q('#bg').style.opacity=.2;setTimeout(()=>q('#bg').style.opacity=1,30)}
-// delegasi klik: tombol #rs dirender oleh navigation.js
-document.addEventListener('click',e=>{const b=e.target.closest('#rs button');b&&theme(b.dataset.t)});
+(function () {
+  const app = document.getElementById('app');
+  const pills = document.querySelectorAll('.pill');
+
+  function setTheme(theme) {
+    if (theme === 'gold') {
+      app.removeAttribute('data-t');
+    } else {
+      app.dataset.t = theme;
+    }
+
+    pills.forEach(p => {
+      p.classList.toggle('on', p.dataset.t === theme);
+    });
+  }
+
+  pills.forEach(p => {
+    p.addEventListener('click', () => setTheme(p.dataset.t));
+  });
+
+  // Expose globally if needed
+  window.OlympusTheme = { setTheme };
+})();
