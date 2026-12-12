@@ -30,6 +30,16 @@ const CHAT_ROOMS = {
 const chatHistory = { sq: [], ar: [] };
 const chatSending = { sq: false, ar: false };
 
+// Backend accepts at most 24 history items. Trim to the newest ones so a
+// long session never starts failing, and drop a leading model turn so the
+// trimmed history still starts with a user turn as Gemini expects.
+const MAX_HISTORY_ITEMS = 24;
+function trimChatHistory(room) {
+  const history = chatHistory[room];
+  while (history.length > MAX_HISTORY_ITEMS) history.shift();
+  while (history.length && history[0].role === 'model') history.shift();
+}
+
 function getGeminiApiKey() {
   const runtimeKey = window.OLF_CONFIG && window.OLF_CONFIG.geminiApiKey;
   if (runtimeKey) return runtimeKey;
@@ -191,9 +201,11 @@ async function send(w) {
 
   chatSending[w] = true;
   chatHistory[w].push({ role: 'user', parts: [{ text }] });
+  trimChatHistory(w);
   try {
     const reply = await fetchChatReply(w);
     chatHistory[w].push({ role: 'model', parts: [{ text: reply }] });
+    trimChatHistory(w);
     markRead();
     removeTyping();
     log.insertAdjacentHTML('beforeend', msg(room.agentKey, reply));

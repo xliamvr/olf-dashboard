@@ -40,10 +40,18 @@ function setCors(req, res) {
 
 function validateContents(contents) {
   if (!Array.isArray(contents) || contents.length === 0) return null;
-  if (contents.length > MAX_HISTORY_ITEMS) return null;
+
+  // Second guard behind the frontend trim: keep only the newest items
+  // instead of rejecting a long session outright, and drop a leading
+  // model turn so the history still starts with a user turn.
+  let recent = contents.slice(-MAX_HISTORY_ITEMS);
+  while (recent.length && recent[0] && recent[0].role === 'model') {
+    recent = recent.slice(1);
+  }
+  if (recent.length === 0) return null;
 
   const clean = [];
-  for (const item of contents) {
+  for (const item of recent) {
     if (!item || (item.role !== 'user' && item.role !== 'model')) return null;
     const text = item.parts && item.parts[0] && item.parts[0].text;
     if (typeof text !== 'string' || !text.trim()) return null;
@@ -89,7 +97,7 @@ module.exports = async function handler(req, res) {
   const contents = validateContents(body.contents);
   if (!contents) {
     return res.status(400).json({
-      error: 'Field "contents" tidak valid (maks 24 pesan, tiap pesan maks 4000 karakter, pesan terakhir harus dari user).'
+      error: 'Field "contents" tidak valid (tiap pesan maks 4000 karakter, pesan terakhir harus dari user).'
     });
   }
 
